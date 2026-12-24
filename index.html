@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow | Coin prediction markets</title>
+<meta name="description" content="Watch live coin prices and predict the next move with Snow. Start right away with practice points.">
+<meta name="theme-color" content="#3ba7ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Gothic+A1:wght@400;500;700&family=Unbounded:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --sky:#3ba7ff; --ink:#0a1728; --snow:#fff; --shade:#d3e8fa; --flare:#ff5a1f;
+  --mute:#51647a; --mute-night:#a9bfd6;
+  --pad:max(5vw,18px);
+  --display:"Gasoek One","Gothic A1",sans-serif;
+  --latin:"Unbounded","Arial Black",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:400 17px/1.6 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-wrap:break-word;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+h2{font:400 clamp(38px,6vw,84px)/1.08 var(--display);letter-spacing:-.01em}
+h3{font-weight:700;font-size:clamp(21px,1.8vw,26px);line-height:1.3}
+:focus-visible{outline:3px solid var(--flare);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.band{padding:clamp(72px,9vw,136px) var(--pad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:1.5px solid var(--ink);border-radius:99px;background:none;font-weight:700;font-size:16px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.full{background:var(--ink);color:#fff}
+.btn.full:hover{background:var(--flare);border-color:var(--flare);color:var(--ink)}
+
+/* Hero */
+.hero{position:relative;background:var(--sky);isolation:isolate;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;touch-action:pan-y}
+nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px var(--pad)}
+.logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:900 21px/1 var(--latin)}
+.logo svg{width:32px;height:32px}
+.links{white-space:nowrap;display:flex;align-items:center;gap:34px;font-weight:700}
+.links a:not(.btn){display:flex;align-items:center;min-height:44px}
+.links a:not(.btn):hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.menu{display:none}
+.word{height:clamp(170px,25vw,400px);margin:clamp(34px,5vw,72px) var(--pad) 0;pointer-events:none}
+.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 6vw;align-items:end;padding:clamp(52px,6.4vw,100px) var(--pad) clamp(40px,4vw,60px)}
+.intro .big{font:400 clamp(32px,4.1vw,58px)/1.16 var(--display)}
+.intro p{max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+/* Night: crystal */
+.night{position:relative;background:var(--ink);color:#fff;overflow:hidden;min-height:min(860px,100svh);display:flex;flex-direction:column;justify-content:center}
+.night h2{color:#8fd0ff}
+#crystal{position:absolute;top:50%;right:-1vw;width:min(58vw,900px);aspect-ratio:1;transform:translateY(-50%)}
+.night .in{position:relative;width:min(44%,560px)}
+.night p{color:var(--mute-night)}
+.night .plan{margin-top:24px;font-size:19px;color:#fff}
+.roles{margin:24px 0 36px;border-bottom:1px solid #35506c}
+.roles div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid #35506c}
+.roles dt{font-weight:700;font-size:20px}
+.roles dd{color:var(--mute-night)}
+.night .btn{border-color:#fff}
+.night .btn:hover{background:#fff;color:var(--ink)}
+.night small{display:block;margin-top:18px;font-size:14px;color:var(--mute-night)}
+
+/* Coin market */
+.mk{padding-top:clamp(40px,5vw,72px)}
+.board{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 4vw;align-items:start}
+.coin{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr) 5.2em;align-items:center;gap:16px;width:100%;min-height:86px;padding:12px 18px;border:0;border-bottom:1px solid var(--shade);background:none;text-align:left;cursor:pointer}
+.coin:hover{background:#f0f8ff}
+.coin[aria-pressed=true]{background:var(--sky);border-radius:16px;border-color:transparent}
+.coin strong{display:block;font-size:19px;line-height:1.3}
+.coin small{font-size:14px;color:var(--mute)}
+.coin[aria-pressed=true] small,.coin[aria-pressed=true] .chg{color:var(--ink)}
+.coin svg{display:block;width:100%;height:40px;overflow:visible}
+.coin .px{font-weight:700;font-size:19px;text-align:right;font-variant-numeric:tabular-nums}
+.coin .chg{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.up{color:#c93400}.down{color:#0b62c4}
+.note{margin-top:14px;font-size:14px;color:var(--mute)}
+.ticket fieldset{border:0;margin:0;padding:0;min-width:0}
+.ticket legend{padding:0 0 8px;font-weight:700;font-size:15px;color:var(--mute-night)}
+.ticket label{display:block;margin-bottom:8px}
+.ticket input{width:100%;height:54px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:var(--ink);font-weight:700}
+.sum.plain{border:0;padding:0}.sum.plain strong{color:#fff}
+.price{font:600 clamp(28px,3.4vw,46px)/1.1 var(--latin);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sides button{min-height:60px;border:2px solid #4a627c;border-radius:14px;background:none;font-weight:700;font-size:19px;cursor:pointer}
+.sides [data-side=up][aria-pressed=true]{background:var(--flare);border-color:var(--flare);color:var(--ink)}
+.sides [data-side=down][aria-pressed=true]{background:#8fd0ff;border-color:#8fd0ff;color:var(--ink)}
+.go{background:#fff;border-color:#fff;color:var(--ink);min-height:56px}
+.go:hover{background:var(--flare);border-color:var(--flare);color:var(--ink)}
+.go:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.6em;font-size:15px}
+.mine{margin-top:clamp(36px,4vw,60px)}
+.minehead{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+#bets li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1fr);gap:4px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--shade);font-variant-numeric:tabular-nums}
+#bets li>:last-child{text-align:right;font-weight:700}
+#bets .none{display:block;color:var(--mute)}
+dialog{width:min(440px,calc(100vw - 32px));padding:30px;border:0;border-radius:22px;color:var(--ink);background:#fff}
+dialog::backdrop{background:#0a1728b0}
+dialog p{margin:12px 0 20px}
+dialog .list{display:grid;gap:8px;margin-bottom:8px}
+dialog .btn{width:100%}
+
+/* Four ways */
+.ways h2.sec{font-size:clamp(28px,3vw,42px);margin-bottom:clamp(28px,4vw,52px)}
+.way{border-top:2px solid var(--ink)}
+.way:last-child{border-bottom:2px solid var(--ink)}
+.way h3{font:inherit}
+.way h3 button{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;padding:16px 0;border:0;background:none;text-align:left;cursor:pointer}
+.way b{font:400 clamp(50px,9.4vw,136px)/1.06 var(--display);color:#b9cadb;transition:color .2s}
+.way button:hover b,.way.on b{color:var(--ink)}
+.way .who{display:flex;align-items:center;gap:16px;flex:none;font-weight:700;font-size:16px}
+.plus{position:relative;width:46px;height:46px;border:2px solid var(--ink);border-radius:50%;flex:none}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -8px;background:currentColor;transition:transform .25s}
+.plus::after{transform:rotate(90deg)}
+.on .plus{background:var(--ink);color:#fff}
+.on .plus::after{transform:rotate(0)}
+.body{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px 6vw;padding:12px 0 44px}
+.on .body{display:grid}
+.body>p{max-width:27em;align-self:end;font-size:18px}
+.demo{background:var(--ink);color:#fff;border-radius:22px;padding:clamp(20px,2.4vw,34px);min-height:330px;display:flex;flex-direction:column;gap:18px}
+.demo label{font-weight:700;font-size:15px;color:var(--mute-night)}
+.demo input[type=text]{width:100%;height:54px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:var(--ink)}
+.demo input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--flare);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border:1.5px solid #4a627c;border-radius:99px;background:none;font-size:15px;cursor:pointer}
+.chips button:hover,.chips [aria-pressed=true]{background:#fff;border-color:#fff;color:var(--ink)}
+.market{margin-top:auto;padding:20px;border-radius:14px;background:#16304d}
+.market strong{display:block;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
+.odds{display:flex;gap:4px;margin-top:16px;font-weight:700}
+.odds span{padding:11px 14px;border-radius:8px;background:#8fd0ff;color:var(--ink);white-space:nowrap}
+.odds span+span{background:var(--flare)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:14px;border-top:1px solid #35506c}
+.sum span{color:var(--mute-night)}
+.sum b,.sum output{font:600 clamp(18px,1.8vw,25px)/1.2 var(--latin);color:#fff;white-space:nowrap}
+.sum.hot output{color:#ff8a5e;font-size:clamp(26px,3.2vw,44px)}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1}
+.badges svg{width:100%;height:100%;padding:12%;background:#16304d;border-radius:12px;color:#fff}
+.badges svg:nth-child(3){background:var(--flare);color:var(--ink)}
+.badges svg:nth-child(6){background:#8fd0ff;color:var(--ink)}
+
+/* Apps */
+.apps{background:var(--sky)}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 6vw;align-items:end;margin-bottom:clamp(28px,4vw,52px)}
+.deck{display:flex;gap:10px;height:540px}
+.app{position:relative;flex:1;border:0;border-radius:22px;padding:0;overflow:hidden;text-align:left;cursor:pointer;background:var(--c);color:var(--ink);transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
+.app.on{flex-grow:3.6;cursor:default}
+.app svg{position:absolute;left:50%;top:38%;width:400px;height:300px;transform:translate(-50%,-50%)}
+.app .name{position:absolute;left:24px;bottom:24px;font:900 21px/1 var(--latin);writing-mode:vertical-rl;transform:rotate(180deg)}
+.app .txt{position:absolute;left:28px;bottom:28px;width:min(400px,calc(100% - 56px));opacity:0;visibility:hidden}
+.app.on .txt{opacity:1;visibility:visible;transition:opacity .3s .2s}
+.app.on .name{display:none}
+.txt strong{display:block;margin-bottom:8px;font:900 clamp(23px,2.2vw,32px)/1.1 var(--latin);letter-spacing:-.03em}
+.txt span{display:block;font-size:17px;line-height:1.55;font-weight:500}
+
+/* First snow */
+.first{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);padding-top:clamp(72px,8vw,120px)}
+.first h2{padding:0 var(--pad);color:#fff;font-size:clamp(46px,7vw,104px)}
+.first .word{margin-top:clamp(48px,5.5vw,84px)}
+.close{padding:clamp(56px,7vw,110px) var(--pad) clamp(40px,4vw,64px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 5vw;margin:0 0 36px}
+.steps p{max-width:24em;margin-top:6px;color:var(--mute)}
+footer{border-top:1px solid var(--shade);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px 48px;padding:30px var(--pad) 48px;background:#fff}
+footer p{margin-top:8px;color:var(--mute);font-size:15px;max-width:36em}
+footer ul{display:flex;flex-wrap:wrap;gap:4px 28px;font-weight:700}
+footer li a{display:flex;align-items:center;min-height:44px}
+footer li a:hover{color:#b93300}
+
+@media(max-width:1060px){
+  .links{display:none}
+  .menu{display:block;position:relative;z-index:5}
+  .menu summary{display:flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;list-style:none;cursor:pointer}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu div{position:absolute;right:0;top:54px;width:210px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 14px 34px #0a172840}
+  .menu div a{display:flex;align-items:center;min-height:46px;padding:0 12px;font-weight:700}
+  .menu .btn{width:100%;margin-top:6px}
+}
+@media(max-width:860px){
+  .board{grid-template-columns:minmax(0,1fr)}
+  .intro,.body,.head,.steps{grid-template-columns:minmax(0,1fr)}
+  .night{display:block;padding-top:0}
+  #crystal{position:relative;display:block;top:0;right:0;transform:none;width:118%;margin:-14% -9% -6%}
+  .night .in{width:auto}
+  .way .who span:first-child{display:none}
+  .deck{flex-direction:column;height:auto}
+  .app{flex:none;height:76px;transition:height .35s}
+  .app.on{height:430px}
+  .app:not(.on) svg{left:auto;right:-130px;top:50%;width:300px;height:225px;transform:translateY(-50%) scale(.42)}
+  .app .name{writing-mode:horizontal-tb;transform:none;bottom:27px}
+  .app.on svg{top:34%;width:340px;height:255px}
+}
+@media(max-width:560px){
+  .coin{grid-template-columns:minmax(0,1fr) auto 4.8em;gap:10px;padding:12px;min-height:72px}.coin svg{display:none}
+  #bets li{grid-template-columns:minmax(0,1fr) auto}#bets li>:nth-child(2){grid-row:2;grid-column:1/-1}
+}
+@media(max-width:420px){.badges{gap:7px}.sum{flex-wrap:wrap;gap:2px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas class="scene" id="sky" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a class="logo" href="#top" aria-label="Snow home"><i class="mark" style="display:contents"></i>SNOW</a>
+    <div class="links">
+      <a href="#market">Markets</a><a href="#now">SNOW coin</a><a href="#ways">How it works</a><a href="#apps">Apps</a><a href="#start">Get started</a>
+      <button class="btn full wallet" type="button">Connect wallet</button>
+    </div>
+    <details class="menu"><summary>Menu</summary><div>
+      <a href="#market">Markets</a><a href="#now">SNOW coin</a><a href="#ways">How it works</a><a href="#apps">Apps</a><a href="#start">Get started</a>
+      <button class="btn full wallet" type="button">Connect wallet</button>
+    </div></details>
+  </nav>
+  <h1 class="sr">Snow</h1>
+  <div class="word" id="word"></div>
+  <div class="intro">
+    <p class="big">Small predictions<br>pile up into markets</p>
+    <div>
+      <p>Snow is a market for predicting where coins go next. Watch live prices and call it up or down. You get practice points, so you can start without a wallet.</p>
+      <div class="row"><a class="btn full" href="#market">Make a prediction</a><a class="btn" href="#now">About SNOW coin</a></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band mk" id="market">
+  <div class="head"><h2>Up or down?</h2><p>Pick a coin, a time and a direction. A correct call pays back twice your stake. Closing times round up to the next full minute. Points are for practice and have no cash value.</p></div>
+  <div class="board">
+    <div class="coins"><div id="coins"></div><p class="note" id="feed" role="status">Loading prices.</p></div>
+    <form class="demo ticket" id="ticket">
+      <div class="sum plain"><span id="tn"></span><span>Balance <strong id="pts"></strong></span></div>
+      <output id="tp" class="price">–</output>
+      <div class="sides"><button type="button" data-side="up" aria-pressed="true">Up</button><button type="button" data-side="down" aria-pressed="false">Down</button></div>
+      <fieldset><legend>Closes in</legend><div class="chips" id="durs"></div></fieldset>
+      <div><label for="stake">Points to stake</label><input type="number" id="stake" min="10" step="10" value="100" inputmode="numeric" required></div>
+      <p class="msg" id="msg" role="status"></p>
+      <button class="btn go" id="go">Place prediction</button>
+    </form>
+  </div>
+  <div class="mine"><div class="minehead"><h3>My predictions</h3><button type="button" class="btn" id="reset">Reset practice</button></div><ul id="bets"></ul></div>
+</section>
+
+<section class="band night" id="now">
+  <canvas id="crystal" role="img" aria-label="A six-sided snow crystal growing from its centre"></canvas>
+  <div class="in">
+    <h2>SNOW<br>coin</h2>
+    <p class="plan">Once issued, this is how we plan to use it in Snow.</p>
+    <dl class="roles">
+      <div><dt>Fees</dt><dd>Pay the fees for joining a prediction or opening a new market in SNOW.</dd></div>
+      <div><dt>Voting</dt><dd>Holders vote on which coins to add and how fees work.</dd></div>
+    </dl>
+    <button class="btn" id="grow" type="button">Grow a new crystal</button>
+    <small>SNOW coin has not been issued yet. It is not being sold or distributed.</small>
+  </div>
+</section>
+
+<section class="band ways" id="ways">
+  <h2 class="sec">One protocol, four ways in</h2>
+  <div id="list">
+    <div class="way on">
+      <h3><button type="button" aria-expanded="true" aria-controls="w0"><b>Create</b><span class="who"><span>For builders and communities</span><i class="plus"></i></span></button></h3>
+      <div class="body" id="w0">
+        <p>One question about a coin is enough to open a market. Write your own or pick an example to preview it.</p>
+        <div class="demo">
+          <label for="q">What do you want to know?</label>
+          <input type="text" id="q" maxlength="60" value="Will Bitcoin hit a new high this month?" autocomplete="off">
+          <div class="chips" id="qs"></div>
+          <div class="market"><strong id="mq"></strong><div class="odds"><span style="flex:50">Yes 50%</span><span style="flex:50">No 50%</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="way">
+      <h3><button type="button" aria-expanded="false" aria-controls="w1"><b>Predict</b><span class="who"><span>For traders</span><i class="plus"></i></span></button></h3>
+      <div class="body" id="w1">
+        <p>The price is the probability. Each share on the right side becomes $1, and each share on the wrong side becomes $0.</p>
+        <div class="demo">
+          <label for="p">Current chance of Yes</label><input type="range" id="p" min="5" max="95" value="40">
+          <label for="a">Amount</label><input type="range" id="a" min="10" max="500" step="10" value="100">
+          <div class="sum" style="margin-top:auto"><span id="pt"></span><b id="at"></b></div>
+          <div class="sum hot"><span>Payout if right</span><output id="win" for="p a"></output></div>
+        </div>
+      </div>
+    </div>
+    <div class="way">
+      <h3><button type="button" aria-expanded="false" aria-controls="w2"><b>Supply</b><span class="who"><span>For liquidity providers</span><i class="plus"></i></span></button></h3>
+      <div class="body" id="w2">
+        <p>Add liquidity to a market and receive trading fees in proportion to your share of the pool. Depending on the outcome, you can lose part of what you put in.</p>
+        <div class="demo">
+          <label for="d">Amount to add</label><input type="range" id="d" min="100" max="10000" step="100" value="2500">
+          <div class="sum" style="margin-top:auto"><span>Your liquidity</span><b id="dt"></b></div>
+          <div class="sum"><span>Existing pool (example)</span><b>$50,000</b></div>
+          <div class="sum hot"><span>Your share of the pool</span><output id="share" for="d"></output></div>
+        </div>
+      </div>
+    </div>
+    <div class="way">
+      <h3><button type="button" aria-expanded="false" aria-controls="w3"><b>Collect</b><span class="who"><span>For collectors</span><i class="plus"></i></span></button></h3>
+      <div class="body" id="w3">
+        <p>Collect a differently shaped snow crystal in your wallet for every market you join.</p>
+        <div class="demo"><div class="badges" id="badges" role="img" aria-label="Eight differently shaped snow crystals"></div><div class="chips"><button type="button" id="shuffle">Show other crystals</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band apps" id="apps">
+  <div class="head"><h2>Built on Snow</h2><p>Five apps in the works, designed to share the same liquidity. Select a card to take a look.</p></div>
+  <div class="deck" id="deck"></div>
+</section>
+
+<section class="first" id="start">
+  <canvas class="scene" id="night" aria-hidden="true"></canvas>
+  <h2>Be the<span class="sr"> first</span></h2>
+  <div class="word" id="word2"></div>
+  <div class="close">
+    <ol class="steps">
+      <li><h3>Pick a coin</h3><p>Check the live price and how it moved over the past 24 hours.</p></li>
+      <li><h3>Call the direction</h3><p>Predict up or down, from 1 minute to 24 hours ahead.</p></li>
+      <li><h3>See the result</h3><p>It settles automatically at the real price at closing time.</p></li>
+    </ol>
+    <a class="btn full" href="#market">Make your first prediction</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div><a class="logo" href="#top"><i class="mark" style="display:contents"></i>SNOW</a><p>Coin prediction markets. Snow currently runs on practice points only and does not give investment advice. Coin prices are volatile and you can lose money.</p></div>
+  <ul><li><a href="#market">Markets</a></li><li><a href="#now">SNOW coin</a></li><li><a href="#ways">How it works</a></li><li><a href="#apps">Apps</a></li><li><a href="#top">Back to top</a></li></ul>
+</footer>
+<dialog id="wd" aria-labelledby="wt"><h3 id="wt">Connect wallet</h3><p id="wm"></p><div class="list" id="wl"></div><form method="dialog"><button class="btn">Close</button></form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- Snow crystal SVG (logo, badges) ---------- */
+const flake=(seed,w=5)=>{
+  const r=rng(seed),n=2+Math.floor(r()*3);let d='M0 0V-44';
+  for(let i=0;i<n;i++){const y=14+i*(28/n)+r()*4,l=(6+r()*11)*(1-i*.12);d+=`M${-l*.87} ${-y-l*.5}L0 ${-y}L${l*.87} ${-y-l*.5}`}
+  const c=r()*9+4, hex=[0,1,2,3,4,5].map(i=>`${c*Math.sin(i*Math.PI/3)},${-c*Math.cos(i*Math.PI/3)}`).join(' ');
+  return `<svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<path d="${d}" transform="rotate(${i*60})"/>`).join('')}<polygon points="${hex}" fill="currentColor"/></svg>`;
+};
+$$('.mark').forEach(m=>m.innerHTML=flake(11,8));
+
+/* ---------- Hero: snow settling on the letters ---------- */
+const scene=(hero,cv,box,o)=>{
+const cx=cv.getContext('2d');
+let W,H,D,B,bg,front,segs=[],flakes=[],puffs=[],top,dep,cap,seen=true,raf=0,ptr=null;
+const layer=()=>{const c=document.createElement('canvas');c.width=W*D;c.height=H*D;const x=c.getContext('2d');x.scale(D,D);return[c,x]};
+const wave=(x,y,a,p)=>{x.beginPath();x.moveTo(0,H);for(let i=0;i<=W+8;i+=8)x.lineTo(i,y+a*Math.sin(i/W*5.2+p)+a*.45*Math.sin(i/W*11+p*2));x.lineTo(W,H);x.closePath()};
+const setup=()=>{
+  const r=hero.getBoundingClientRect(),b=box.getBoundingClientRect();
+  W=Math.round(r.width);H=Math.round(r.height);D=Math.min(devicePixelRatio||1,2);
+  cv.width=W*D;cv.height=H*D;
+  B={x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height};
+  const base=B.y+B.h;
+  let x;[bg,x]=layer();
+  let g=x.createLinearGradient(0,0,0,base);g.addColorStop(0,o.sky[0]);g.addColorStop(1,o.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  // Distant ridges
+  const ridge=(y,h,seed,c)=>{const q=rng(seed);x.fillStyle=c;x.beginPath();x.moveTo(0,H);x.lineTo(0,y);const n=9;for(let i=0;i<=n;i++)x.lineTo((i+(q()-.5)*.6)*W/n,y-(i%2?h*(.55+q()*.45):h*q()*.3));x.lineTo(W,y);x.lineTo(W,H);x.fill()};
+  if(o.hills){ridge(base-B.h*.18,B.h*.62,5,'#8ccfff');ridge(base-B.h*.02,B.h*.42,9,'#bfe5ff')}
+  // Wordmark: stretched to fill its box
+  const [wc,w]=layer();w.font='900 200px Unbounded,"Arial Black",sans-serif';
+  const m=w.measureText(o.text),mw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,mh=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+  w.save();w.translate(B.x,B.y);w.scale(B.w/mw,B.h/mh);w.fillStyle=o.ink;w.fillText(o.text,m.actualBoundingBoxLeft,m.actualBoundingBoxAscent);w.restore();
+  // Find the top edge of the letters in each column
+  const px=w.getImageData(0,0,wc.width,wc.height).data;
+  top=new Float32Array(W).fill(-1);dep=new Float32Array(W);cap=new Float32Array(W);
+  for(let i=0;i<W;i++){const c=Math.min(wc.width-1,Math.round(i*D));for(let y=Math.floor(B.y*D);y<(B.y+B.h)*D;y++)if(px[(y*wc.width+c)*4+3]>128){top[i]=y/D;break}}
+  segs=[];let s=-1;
+  for(let i=0;i<=W;i++){
+    const ok=i<W&&top[i]>=0&&top[i]<B.y+B.h*.8, jump=s>=0&&i<W&&Math.abs(top[i]-top[i-1])>7;
+    if(s>=0&&(!ok||jump)){if(i-s>5)segs.push([s,i-1]);s=-1}
+    if(ok&&s<0)s=i;
+  }
+  const max=B.h*.17,q=rng(3);
+  for(const [a,b] of segs)for(let i=a;i<=b;i++){
+    const e=Math.min(i-a,b-i),l=Math.max(a,i-4),k=Math.min(b,i+4),sl=Math.abs(top[k]-top[l])/Math.max(1,k-l);
+    cap[i]=max*Math.sqrt(Math.min(1,e/(max*.95)))/(1+sl*1.5)*(.86+.14*Math.sin(i/23+a));
+  }
+  // Smooth the snow outline
+  const soft=(v,a,b,k)=>{const o=v.slice(a,b+1);for(let i=a;i<=b;i++){const w=Math.min(k,i-a,b-i);let t=0;for(let j=-w;j<=w;j++)t+=o[i+j-a];v[i]=t/(2*w+1)}};
+  for(const [a,b] of segs){const k=Math.round(B.h*.035);for(let n=0;n<3;n++)soft(cap,a,b,k);soft(top,a,b,3);soft(top,a,b,3);for(let i=a;i<=b;i++)dep[i]=cap[i]*.78}
+  x.drawImage(wc,0,0,W,H);
+  // Foreground drift that buries the letters
+  let f;[front,f]=layer();
+  f.fillStyle='#d3e8fa';wave(f,base-B.h*.055,B.h*.045,.6);f.fill();
+  f.fillStyle='#fff';wave(f,base+B.h*.03,B.h*.05,2.1);f.fill();
+  const n=Math.round(Math.min(230,W*H/5200));
+  flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()**2*4,v:.45+Math.random()*.8,p:Math.random()*7}));
+  puffs=[];draw();
+};
+const snow=(o,c)=>{cx.fillStyle=c;for(const [a,b] of segs){
+  cx.beginPath();cx.moveTo(a-1,top[a]+2);
+  for(let i=a;i<=b;i+=2)cx.lineTo(i,top[i]-dep[i]);
+  cx.lineTo(b+1,top[b]+2);
+  for(let i=b;i>=a;i-=2)cx.lineTo(i,top[i]+o+dep[i]*.26*(1+Math.sin(i/9)*.35+Math.sin(i/21)*.6));
+  cx.closePath();cx.fill()}};
+const draw=()=>{
+  cx.setTransform(D,0,0,D,0,0);cx.drawImage(bg,0,0,W,H);
+  snow(4,o.shade);snow(0,'#fff');
+  cx.fillStyle='#fff';cx.beginPath();
+  for(const f of flakes){cx.moveTo(f.x+f.r,f.y);cx.arc(f.x,f.y,f.r,0,7)}
+  for(const p of puffs){const r=p.r*p.t;cx.moveTo(p.x+r,p.y);cx.arc(p.x,p.y,r,0,7)}
+  cx.fill();cx.drawImage(front,0,0,W,H);
+};
+const tick=()=>{
+  raf=0;const t=performance.now()/1000;
+  for(const f of flakes){
+    f.y+=f.v*(.6+f.r*.28);f.x+=Math.sin(t+f.p)*.35+.15;
+    if(f.x>W)f.x=0;
+    const i=f.x|0;
+    if(f.p<4.5&&top[i]>=0&&f.y>top[i]-dep[i]&&f.y<top[i]+9){
+      const w=9+f.r*3;for(let k=Math.max(0,i-w|0);k<=Math.min(W-1,i+w);k++)dep[k]=Math.min(cap[k],dep[k]+f.r*.5*Math.exp(-(((k-i)/w*2)**2)));
+      f.y=-6;f.x=Math.random()*W;
+    }
+    if(f.y>H){f.y=-6;f.x=Math.random()*W}
+  }
+  if(ptr){const R=Math.max(20,B.h*.12);
+    for(let i=Math.max(0,ptr.x-R|0);i<Math.min(W,ptr.x+R);i++){
+      if(dep[i]>.5&&Math.abs(ptr.y-top[i]+dep[i]/2)<R+dep[i]){
+        const cut=dep[i]*.45*(1-Math.abs(i-ptr.x)/R);dep[i]-=cut;
+        if(Math.random()<cut*.09&&puffs.length<260)puffs.push({x:i,y:top[i]-dep[i],r:2+Math.random()*4,t:1,vx:ptr.vx*.12+(Math.random()-.5)*3,vy:-1-Math.random()*3});
+      }}
+    ptr=null}
+  for(const p of puffs){p.x+=p.vx;p.y+=p.vy;p.vy+=.13;p.t-=.014}
+  puffs=puffs.filter(p=>p.t>0);
+  draw();run();
+};
+const run=()=>{if(!raf&&seen&&!still)raf=requestAnimationFrame(tick)};
+let lx=0;
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),x=e.clientX-r.left;ptr={x,y:e.clientY-r.top,vx:Math.max(-40,Math.min(40,x-lx))};lx=x});
+const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;run()});io.observe(hero);
+let old='';
+const ro=new ResizeObserver(()=>{const k=hero.offsetWidth+'x'+hero.offsetHeight;if(k!==old){old=k;setup();run()}});ro.observe(hero);
+document.fonts.load('900 200px Unbounded',o.text).then(()=>{setup();run()}).catch(()=>{});
+};
+scene($('.hero'),$('#sky'),$('#word'),{text:'SNOW',ink:'#0a1728',sky:['#2b98f6','#a5dcff'],shade:'#9fcdf2',hills:true});
+scene($('.first'),$('#night'),$('#word2'),{text:'FIRST',ink:'#3ba7ff',sky:['#0a1728','#1d4a7c'],shade:'#0f5fa8'});
+
+/* ---------- Crystal growth (Reiter cellular automaton) ---------- */
+{
+const cv=$('#crystal'),cx=cv.getContext('2d'),R=84,N=2*R+3,off=[1,-1,N,-N,N-1,1-N];
+const S=1200;cv.width=cv.height=S;
+let s,nx,ice,cells,g,beta,job=0,turn,age;
+const c=S/(2*R+2);
+const begin=()=>{
+  cancelAnimationFrame(job);cx.clearRect(0,0,S,S);
+  beta=.42+Math.random()*.1;g=.0012+Math.random()*.0025;turn=28+Math.random()*30;age=0;
+  s=new Float32Array(N*N).fill(beta);nx=new Float32Array(N*N).fill(beta);ice=new Uint8Array(N*N);cells=[];
+  for(let r=-R;r<=R;r++)for(let q=-R;q<=R;q++)if(Math.abs(q+r)<=R)cells.push((r+R+1)*N+q+R+1);
+  s[(R+1)*N+R+1]=1;job=requestAnimationFrame(step);
+};
+const dist=i=>{const q=i%N-R-1,r=(i/N|0)-R-1;return Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))};
+let wet;
+const step=()=>{
+  const end=performance.now()+12;let far=0;
+  while(performance.now()<end&&far<R-5){
+    wet=wet||new Uint8Array(N*N);wet.fill(0);
+    for(const i of cells)if(s[i]>=1){
+      if(!ice[i]){ice[i]=1;const q=i%N-R-1,r=(i/N|0)-R-1,k=dist(i);if(k>far)far=k;
+        const a=Math.min(1,k/R);cx.fillStyle=`rgb(${255-a*130|0},${255-a*55|0},255)`;
+        cx.beginPath();cx.arc(S/2+(q+r/2)*c,S/2+r*.866*c,c*.4,0,7);cx.fill()}
+      wet[i]=1;for(const o of off)wet[i+o]=1}
+    const gg=age>turn*6?g*.35:g;
+    for(const i of cells){
+      let u=0;for(const o of off){const j=i+o;if(!wet[j])u+=s[j]}
+      nx[i]=wet[i]?s[i]+gg+u/12:s[i]*.5+u/12;
+    }
+    // Hold vapour density constant at the edge
+    for(const i of cells)if(dist(i)===R)nx[i]=beta;
+    [s,nx]=[nx,s];age++;
+  }
+  if(far<R-5&&age<9000)job=requestAnimationFrame(step);
+};
+$('#grow').onclick=begin;begin();
+}
+
+/* ---------- Four ways in ---------- */
+const ways=$$('.way');
+const open=(n,toggle)=>ways.forEach((w,i)=>{const on=i===n&&!(toggle&&w.classList.contains('on'));w.classList.toggle('on',on);w.querySelector('h3 button').setAttribute('aria-expanded',on)});
+ways.forEach((w,i)=>w.querySelector('h3 button').onclick=()=>open(i,true));
+$$('[data-open]').forEach(a=>a.addEventListener('click',()=>open(+a.dataset.open)));
+$$('.menu a').forEach(a=>a.onclick=()=>$('.menu').open=false);
+
+const q=$('#q'),usd=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
+const show=()=>$('#mq').textContent=q.value.trim()||'Write a question';
+['Will Ethereum rise by year end?','Will Solana outgain XRP?','Will Dogecoin pass $1?'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{q.value=t;show()};$('#qs').append(b)});
+q.oninput=show;show();
+const calc=()=>{const p=+$('#p').value,a=+$('#a').value,d=+$('#d').value;
+  $('#pt').textContent=`${p}% chance, 1 share at $${(p/100).toFixed(2)}`;$('#at').textContent=usd(a);$('#win').textContent='$'+(a/p*100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('#dt').textContent=usd(d);$('#share').textContent=(d/(50000+d)*100).toFixed(1)+'%'};
+['p','a','d'].forEach(i=>$('#'+i).oninput=calc);calc();
+let seed=20;const deal=()=>$('#badges').innerHTML=Array.from({length:8},()=>flake(seed++*97,4)).join('');
+$('#shuffle').onclick=deal;deal();
+
+/* ---------- App cards ---------- */
+const art={
+ markets:`<path fill="#0a1728" d="M60 230h280v14H60z"/><path fill="#fff" d="M84 160h44v70H84zM146 118h44v112h-44zM208 140h44v90h-44zM270 70h44v160h-44z"/><path fill="#0a1728" d="M84 178h44v52H84zM146 138h44v92h-44zM208 159h44v71h-44zM270 92h44v138h-44z"/>`,
+ ball:`<path fill="#c98f00" d="M0 262 400 180v20L0 282z"/><circle cx="222" cy="128" r="92" fill="#fff"/><path fill="#dbe9f5" d="M290 66a92 92 0 1 1-150 104 104 104 0 0 0 150-104z"/><circle cx="88" cy="204" r="38" fill="#fff"/><path fill="#dbe9f5" d="M116 178a38 38 0 1 1-60 46 44 44 0 0 0 60-46z"/><circle cx="24" cy="242" r="15" fill="#fff"/>`,
+ flurry:`<g stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"><path d="M60 100h190a38 38 0 1 0-38-38M30 150h290a42 42 0 1 1-42 42M80 200h120a32 32 0 1 1-32 32"/></g><g fill="#0a1728"><circle cx="70" cy="60" r="10"/><circle cx="340" cy="110" r="13"/><circle cx="238" cy="222" r="8"/><circle cx="40" cy="206" r="7"/></g>`,
+ drift:`<circle cx="290" cy="82" r="42" fill="#ff5a1f"/><path fill="#9fcdf2" d="M0 190C90 90 170 110 230 170s110 40 170 0v130H0z"/><path fill="#5fb4f5" d="M0 226c110-70 190-20 260 10s100 10 140-10v74H0z"/><path fill="#0a1728" d="M0 262c120-40 250 20 400-14v52H0z"/>`,
+ igloo:`<path fill="#fff" d="M70 236a130 130 0 0 1 260 0z"/><path fill="none" stroke="#e58aa8" stroke-width="5" d="M84 180h232M124 130h152M150 180v56M200 106v24M160 130v50M240 130v50M284 180v56"/><path fill="#fff" d="M150 240v-26a50 50 0 0 1 100 0v26z"/><path fill="#0a1728" d="M167 240v-24a33 33 0 0 1 66 0v24z"/><path fill="#ffc21f" d="M184 240v-18a16 16 0 0 1 32 0v18z"/><path fill="#0a1728" d="M50 236h300v10H50z"/>`
+};
+const apps=[
+ ['Snow Markets','#ff7a45','markets','The main app: browse and join open markets for every coin in one place.'],
+ ['Snowball','#ffc21f','ball','Roll predictions on several coins into one. The payout grows with each call you get right.'],
+ ['Flurry','#58d3c4','flurry','Short markets only, with results in minutes.'],
+ ['Drift','#ffffff','drift','Spread liquidity across markets and manage your allocation at a glance.'],
+ ['Igloo','#ff9dba','igloo','Private markets just for friends. Invite them with a link.']];
+$('#deck').innerHTML=apps.map(([n,c,a,t],i)=>`<button type="button" class="app${i?'':' on'}" style="--c:${c}" aria-pressed="${!i}" aria-label="${n}. ${t}"><svg viewBox="0 0 400 300" aria-hidden="true">${art[a]}</svg><span class="name">${n.replace('Snow Markets','Markets')}</span><span class="txt"><strong>${n}</strong><span>${t}</span></span></button>`).join('');
+$$('.app').forEach((b,_,all)=>b.onclick=()=>all.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)}));
+
+/* ---------- Coin market: live prices and practice predictions ---------- */
+{
+const API='https://data-api.binance.vision/api/v3/',KEY='snow-practice-v1',START=1000;
+const COINS=[['BTC','Bitcoin'],['ETH','Ethereum'],['SOL','Solana'],['XRP','XRP'],['DOGE','Dogecoin']];
+const DUR=[[1,'1 min'],[5,'5 min'],[60,'1 hour'],[1440,'24 hours']];
+const name=s=>COINS.find(c=>c[0]===s)[1];
+const money=n=>'$'+n.toLocaleString('en-US',n>=100?{minimumFractionDigits:2,maximumFractionDigits:2}:{minimumFractionDigits:4,maximumFractionDigits:n>=1?4:5});
+const num=n=>n.toLocaleString('en-US');
+const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(API+u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+const valid=b=>b&&COINS.some(c=>c[0]===b.s)&&['up','down'].includes(b.side)&&[b.stake,b.entry,b.end].every(n=>Number.isFinite(n)&&n>0);
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Number.isFinite(d.pts)&&d.pts>=0&&Array.isArray(d.bets))return{pts:d.pts,bets:d.bets.filter(valid)}}catch{}return{pts:START,bets:[]}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+let st=load(),sel='BTC',side='up',dur=1,px={},busy=false;
+
+$('#coins').innerHTML=COINS.map(([s,n])=>`<button type="button" class="coin" data-s="${s}" aria-pressed="${s===sel}"><span><strong>${n}</strong><small>${s}</small></span><svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 40"></svg><span class="px">–</span><span class="chg">–</span></button>`).join('');
+$('#durs').innerHTML=DUR.map(([m,l])=>`<button type="button" data-m="${m}" aria-pressed="${m===dur}">${l}</button>`).join('');
+const press=(list,f)=>list.forEach(b=>b.setAttribute('aria-pressed',f(b)));
+const paint=()=>{
+  $('#tn').textContent=name(sel)===sel?sel:`${name(sel)} (${sel})`;$('#pts').textContent=num(st.pts)+' pts';
+  $('#tp').textContent=px[sel]?money(px[sel].p):'–';
+  for(const [s] of COINS){const c=px[s];if(!c)continue;const b=$(`.coin[data-s=${s}]`);
+    b.querySelector('.px').textContent=money(c.p);const g=b.querySelector('.chg');g.textContent=(c.c>0?'+':'')+c.c.toFixed(2)+'%';g.className='chg '+(c.c>=0?'up':'down')}
+};
+$$('.coin').forEach(b=>b.onclick=()=>{sel=b.dataset.s;press($$('.coin'),x=>x===b);paint()});
+$$('.sides button').forEach(b=>b.onclick=()=>{side=b.dataset.side;press($$('.sides button'),x=>x===b)});
+$$('#durs button').forEach(b=>b.onclick=()=>{dur=+b.dataset.m;press($$('#durs button'),x=>x===b)});
+
+const quote=async()=>{
+  const d=await get('ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(COINS.map(c=>c[0]+'USDT'))));
+  for(const r of d)px[r.symbol.replace('USDT','')]={p:+r.lastPrice,c:+r.priceChangePercent};
+  $('#feed').textContent=`Binance prices in USDT. Updated ${new Date().toLocaleTimeString('en-US')}`;paint();
+};
+const poll=async()=>{if(document.hidden)return;try{await quote()}catch{$('#feed').textContent=(px.BTC?'Prices are paused. Showing the last ones received.':'Could not load prices.')+' Retrying automatically.'}};
+const spark=async s=>{try{
+  const v=(await get(`klines?symbol=${s}USDT&interval=1h&limit=24`)).map(k=>+k[4]),lo=Math.min(...v),hi=Math.max(...v);
+  const el=$(`.coin[data-s=${s}] svg`),pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  pl.setAttribute('points',v.map((y,i)=>`${i/(v.length-1)*100},${38-(y-lo)/(hi-lo||1)*36}`).join(' '));
+  for(const [k,x] of [['fill','none'],['stroke','#0a1728'],['stroke-width','2'],['vector-effect','non-scaling-stroke'],['stroke-linejoin','round']])pl.setAttribute(k,x);
+  el.replaceChildren(pl)}catch{}};
+
+/* My predictions */
+const left=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=s/3600|0,m=(s%3600)/60|0;return h?`${h}h ${m}m left`:m?`${m}m ${s%60}s left`:`${s}s left`};
+const state=b=>b.exit?(b.won===null?`Tie, ${num(b.stake)} pts returned`:b.won?`Right, +${num(b.stake)} pts`:`Wrong, -${num(b.stake)} pts`):b.end>Date.now()?left(b.end-Date.now()):'Settling';
+const list=()=>{
+  const ul=$('#bets');ul.replaceChildren();
+  if(!st.bets.length){const li=document.createElement('li');li.className='none';li.textContent='No predictions yet. Place your first one above.';ul.append(li);return}
+  for(const b of st.bets.slice(0,20)){
+    const li=document.createElement('li'),a=document.createElement('strong'),m=document.createElement('span'),z=document.createElement('span');
+    a.textContent=`${name(b.s)} ${b.side==='up'?'up':'down'}, ${num(b.stake)} pts`;
+    m.textContent=`Start ${money(b.entry)}`+(b.exit?`, close ${money(b.exit)}`:`, closes ${new Date(b.end).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`);
+    z.className='st';z.textContent=state(b);if(b.exit&&b.won!==null)z.classList.add(b.won?'up':'down');
+    li.append(a,m,z);ul.append(li)}
+};
+$('#ticket').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const stake=Math.floor(+$('#stake').value),s=sel,d=side,m=dur,msg=$('#msg');
+  if(!(stake>=10)){msg.textContent='Stake at least 10 points.';return}
+  if(stake>st.pts){msg.textContent=`You only have ${num(st.pts)} points to stake.`;return}
+  busy=true;$('#go').disabled=true;
+  try{await quote();
+    // Round closing up to a full minute; settle at that minute's opening price
+    const end=Math.ceil((Date.now()+m*60000)/60000)*60000;
+    st.pts-=stake;st.bets.unshift({s,side:d,stake,entry:px[s].p,end});save();paint();list();
+    msg.textContent=`${name(s)} prediction placed at ${money(px[s].p)}.`;
+  }catch{msg.textContent='Could not check the current price, so nothing was placed. Please try again.'}
+  busy=false;$('#go').disabled=false;
+};
+let settling=false;
+const settle=async()=>{
+  if(settling)return;settling=true;
+  for(const b of st.bets.filter(b=>!b.exit&&Date.now()>b.end+2000).slice(0,5)){
+    try{const k=(await get(`klines?symbol=${b.s}USDT&interval=1m&limit=1&startTime=${b.end}`))[0];
+      if(!k||!st.bets.includes(b)||b.exit)continue;
+      b.exit=+k[1];b.won=b.exit===b.entry?null:(b.exit>b.entry)===(b.side==='up');
+      st.pts+=b.won===null?b.stake:b.won?b.stake*2:0;save();paint();list();
+    }catch{}
+  }
+  settling=false;
+};
+$('#reset').onclick=()=>{if(st.bets.length&&!confirm('Clear all predictions and start again with 1,000 points?'))return;st={pts:START,bets:[]};save();paint();list();$('#msg').textContent=''};
+// Pick up changes made in other tabs
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null){st=load();paint();list()}});
+paint();list();poll();COINS.forEach(c=>spark(c[0]));
+setInterval(poll,10000);setInterval(settle,4000);settle();
+setInterval(()=>{$$('#bets .st').forEach((z,i)=>{const b=st.bets[i];if(b&&!b.exit)z.textContent=state(b)})},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();settle()}});
+}
+
+/* ---------- Wallet connection (reads address and network only; no signing, no transfers) ---------- */
+{
+const found=new Map(),dlg=$('#wd'),NET={1:'Ethereum',10:'Optimism',56:'BNB Chain',137:'Polygon',8453:'Base',42161:'Arbitrum',43114:'Avalanche',11155111:'Sepolia'};
+let on=null,addr='',chain='';
+addEventListener('eip6963:announceProvider',e=>{const d=e.detail;if(d?.info?.uuid&&d.provider){found.set(d.info.uuid,{n:String(d.info.name),p:d.provider});if(dlg.open&&!addr)view()}});
+dispatchEvent(new Event('eip6963:requestProvider'));
+const wallets=()=>found.size?[...found.values()]:window.ethereum?[{n:'Browser wallet',p:window.ethereum}]:[];
+const label=()=>$$('.wallet').forEach(b=>b.textContent=addr?addr.slice(0,6)+'…'+addr.slice(-4):'Connect wallet');
+const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='btn full';b.textContent=t;b.onclick=f;$('#wl').append(b)};
+const drop=()=>{on=null;addr='';chain='';label();if(dlg.open)view()};
+const view=m=>{
+  $('#wl').replaceChildren();$('#wt').textContent=addr?'Connected wallet':'Connect wallet';
+  if(addr){$('#wm').textContent=`${addr.slice(0,10)}…${addr.slice(-8)}, ${NET[parseInt(chain,16)]||'Unknown network'}`;btn('Disconnect',drop);return}
+  const w=wallets();
+  $('#wm').textContent=m||(w.length?'We only read your wallet address and network. We never ask you to sign or send anything.':'No wallet found in this browser. Install a wallet extension such as MetaMask, then refresh. You can make practice predictions without one.');
+  w.forEach(x=>btn(x.n,()=>link(x.p)));
+};
+const link=async p=>{
+  $('#wm').textContent='Approve the connection in your wallet.';
+  try{const a=await p.request({method:'eth_requestAccounts'});if(!a?.[0])throw Error();
+    chain=await p.request({method:'eth_chainId'});on=p;addr=String(a[0]);
+    if(!p.snowBound&&p.on){try{p.snowBound=true}catch{}
+      p.on('accountsChanged',a=>{if(on!==p)return;if(!a[0])return drop();addr=String(a[0]);label();if(dlg.open)view()});
+      p.on('chainChanged',c=>{if(on===p){chain=c;if(dlg.open)view()}})}
+    label();view();
+  }catch(e){view(e?.code===4001?'Connection cancelled. Choose a wallet to try again.':e?.code===-32002?'Your wallet already has an open request. Check its window.':'Could not connect. Unlock your wallet and try again.')}
+};
+$$('.wallet').forEach(b=>b.onclick=()=>{$('.menu').open=false;view();dlg.showModal()});
+}
+}
+</script>
+</body>
+</html>
